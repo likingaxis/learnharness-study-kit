@@ -1,0 +1,26 @@
+.lh-svg-tutor { width:100%; min-width:0; margin: .75rem auto; }
+.lh-svg-tutor > img, .lh-svg-tutor > section > img { display:block; width:100%; max-width:none; height:auto; margin:0; border-radius:12px; }
+div.lh-svg-tutor > img { cursor:zoom-in; -webkit-user-drag:none; user-select:none; }
+.lh-svg-tutor > div { display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end; padding:8px 0; }
+.lh-svg-tutor > div > :is(a,button) { font:500 14px/1.5 "Segoe UI",sans-serif; border:1px solid #d6d0c4; border-radius:8px; padding:5px 12px; background:#fcfbf8; color:#312e81; cursor:pointer; text-decoration:none; }
+.lh-svg-tutor > div > :is(a,button):hover { background:#eef0fb; border-color:#4338ca; }
+dialog.lh-svg-tutor { width:94vw; max-width:94vw; height:92vh; max-height:92vh; margin:auto; padding:12px 12px 0; background:#fcfbf8; border:none; border-radius:14px; box-sizing:border-box; }
+dialog.lh-svg-tutor[open] { display:flex; flex-direction:column; }
+dialog.lh-svg-tutor::backdrop { background:rgba(22,20,30,.68); }
+dialog.lh-svg-tutor, dialog.lh-svg-tutor * { -webkit-app-region:no-drag; }
+dialog.lh-svg-tutor > div { justify-content:center; flex:none; gap:8px; }
+dialog.lh-svg-tutor > div > button { min-width:42px; min-height:38px; }
+dialog.lh-svg-tutor > div > button:nth-child(2) { min-width:76px; }
+dialog.lh-svg-tutor > section { overflow:auto; flex:1; display:flex; min-height:0; overscroll-behavior:contain; }
+dialog.lh-svg-tutor > section > img { flex:none; margin:auto; user-select:none; touch-action:none; -webkit-user-drag:none; }
+dialog.lh-svg-tutor > section[data-pan=true] > img:active { cursor:grabbing; }
+.lh-svg-tutor pre { white-space:pre-wrap; overflow-wrap:anywhere; }
+div.lh-svg-tutor > span:empty { display:none; }
+div.lh-svg-tutor > img:focus-visible { outline:2px solid #4338ca; outline-offset:3px; }
+div.lh-svg-tutor { position:relative; }
+dialog.lh-svg-tutor > section[data-pan=true] > img { cursor:grab; }
+dialog.lh-svg-tutor > div { align-items:center; }
+dialog.lh-svg-tutor > div > :is(a,button) { box-sizing:border-box; min-height:38px; display:inline-flex; justify-content:center; align-items:center; }
+dialog.lh-svg-tutor > div > button.lh-svg-copy { width:150px; }
+dialog.lh-svg-tutor > div > button:disabled { opacity:.45; cursor:default; background:#fcfbf8; border-color:#d6d0c4; }
+div.lh-svg-tutor > span[role=status]:not(:empty) { position:absolute; inset:auto 50% 8px auto; transform:translateX(50%); pointer-events:none; background:#1f1d1a; color:white; padding:4px 10px; border-radius:8px; width:max-content; max-width:100%; font:14px "Segoe UI",sans-serif; }

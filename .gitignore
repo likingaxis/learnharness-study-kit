@@ -1,0 +1,9 @@
+**/data/
+**/study-kit-backups/
+*.zip
+*.bak
+*.tmp
+.env*
+node_modules/
+settings.json
+plugins-state.json
