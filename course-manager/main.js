@@ -549,6 +549,7 @@ export function activate(ctx) {
               const month = days
                 .filter((x) => x.date.startsWith(date.slice(0, 7)))
                 .flatMap((x) => x.items);
+              node(left, "h3", "Ore per corso nel mese", "cm-breakdown");
               const list = node(left, "div", "", "cm-legend");
               for (const c of data.catalog) {
                 const entry = button(
@@ -578,7 +579,15 @@ export function activate(ctx) {
               else {
                 const exams = d.items.filter((i) => i.kind === "exam").length;
                 const sub = row(detail, "cm-sub");
-                node(sub, "span", duration(d.minutes) + " in programma");
+                node(
+                  sub,
+                  "span",
+                  d.minutes
+                    ? duration(d.minutes) + " in programma"
+                    : exams === 1
+                      ? "Esame in programma"
+                      : "Esami in programma",
+                );
                 if (d.minutes > 300 || exams > 1)
                   node(
                     sub,
@@ -719,6 +728,7 @@ export function activate(ctx) {
                 .replace(" h", "h")
                 .replace(" min", "′");
               node(b, "span", short);
+              if (all && x?.minutes > 300) b.title += " · Oltre 5 ore";
               if (all) {
                 b.classList.toggle("cm-busy", x?.minutes > 300);
                 const dots = node(b, "div", "", "cm-dots");
@@ -745,16 +755,20 @@ export function activate(ctx) {
             const sum = (list) =>
               duration(list.reduce((s, x) => s + (x.minutes || 0), 0));
             const foot = row(left, "cm-totals");
-            node(foot, "span", "Settimana · " + sum(week));
+            node(node(foot, "span", "Settimana  "), "strong", sum(week));
             node(
-              foot,
-              "span",
-              "Mese · " +
-                sum(days.filter((x) => x.date.startsWith(date.slice(0, 7)))),
+              node(foot, "span", "Mese  "),
+              "strong",
+              sum(days.filter((x) => x.date.startsWith(date.slice(0, 7)))),
             );
             const detail = node(shell, "section", "", "cm-selected");
             detail.setAttribute("aria-live", "polite");
-            node(detail, "h3", fmt(date), "cm-date");
+            node(
+              detail,
+              "h3",
+              (date === a.today ? "Oggi · " : "") + fmt(date),
+              "cm-date",
+            );
             const d = byDate.get(date);
             if (all) return portfolioView(left, detail, d);
             if (d) dayView(detail, d);

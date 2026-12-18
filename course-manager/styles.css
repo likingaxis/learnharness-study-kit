@@ -7,8 +7,17 @@
     sans-serif;
   --line: color-mix(in srgb, currentColor 16%, transparent);
   --wash: color-mix(in srgb, currentColor 4%, transparent);
-  --accent: light-dark(#174dc2, #a2c3ff);
-  --tint: color-mix(in srgb, var(--accent) 9%, transparent);
+  --paper: var(--background, Canvas);
+  --text: var(--foreground, CanvasText);
+  --brand: var(--lh-accent, light-dark(#174dc2, #a2c3ff));
+  --cm-accent: color-mix(in srgb, var(--brand) 30%, var(--text));
+  --active: color-mix(in srgb, var(--brand) 26%, var(--text));
+  --alert: color-mix(
+    in srgb,
+    var(--lh-warning, light-dark(#944407, #ffc187)) 32%,
+    var(--text)
+  );
+  --tint: color-mix(in srgb, var(--brand) 11%, transparent);
 }
 .lh-course * {
   box-sizing: border-box;
@@ -101,7 +110,6 @@
   display: block;
   border-radius: 9px;
   padding: 10px 14px;
-  transition: background 0.12s;
 }
 .lh-course .cm-list button {
   display: flex;
@@ -121,11 +129,11 @@
 }
 .lh-course .cm-list button[aria-pressed="true"] {
   background: var(--tint);
-  box-shadow: inset 3px 0 var(--accent);
+  box-shadow: inset 3px 0 var(--cm-accent);
 }
 .lh-course .cm-arrow {
   margin-left: auto;
-  color: var(--accent);
+  color: var(--cm-accent);
 }
 .lh-course .cm-detail {
   border: 1px solid var(--line);
@@ -146,23 +154,23 @@
   margin: 16px 0 10px;
 }
 .lh-course .cm-primary {
-  background: #205dda;
-  color: #fff;
+  background: var(--active);
+  color: var(--paper);
   font-weight: 600;
   padding: 11px 17px;
 }
 .lh-course .cm-primary:hover {
-  background: #164ab7;
+  background: var(--text);
 }
 .lh-course .cm-link {
-  color: var(--accent);
+  color: var(--cm-accent);
   font-weight: 600;
   padding: 6px 4px;
 }
 .lh-course summary {
   font-size: 14px;
   padding: 9px 0;
-  opacity: 0.86;
+  opacity: 0.96;
 }
 .lh-course details {
   margin-top: 8px;
@@ -204,7 +212,7 @@
 }
 .lh-course .cm-warning,
 .lh-course .cm-error {
-  border-left: 3px solid #c47e32;
+  color: var(--alert);
   padding-left: 12px;
 }
 @media (max-width: 800px) {
@@ -230,14 +238,14 @@
   container: lhcm / inline-size;
   font-variant-numeric: tabular-nums;
   scrollbar-color: var(--line) transparent;
-  --ink: color-mix(in srgb, currentColor 86%, var(--accent));
+  --ink: color-mix(in srgb, currentColor 86%, var(--cm-accent));
 }
 .lh-course :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--cm-accent);
   outline-offset: 2px;
 }
 .lh-course ::selection {
-  background: color-mix(in srgb, var(--accent) 25%, transparent);
+  background: color-mix(in srgb, var(--cm-accent) 25%, transparent);
 }
 .lh-course .cm-page {
   padding: clamp(16px, 3cqw, 34px);
@@ -259,7 +267,7 @@
 }
 .lh-course small {
   font-size: 13px;
-  opacity: 0.85;
+  opacity: 0.96;
 }
 .lh-course .cm-detail > small {
   font: inherit;
@@ -269,7 +277,7 @@
 .lh-course .cm-list button[aria-pressed="true"] {
   box-shadow: none;
   background: var(--tint);
-  color: var(--accent);
+  color: var(--cm-accent);
 }
 .lh-course .cm-list {
   max-height: 62vh;
@@ -315,11 +323,11 @@
   white-space: nowrap;
 }
 .lh-course .cm-tabs button[aria-pressed="true"] {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--cm-accent);
+  color: var(--cm-accent);
 }
 .lh-course .cm-tabs button:hover {
-  color: var(--accent);
+  color: var(--cm-accent);
   background: none;
 }
 .lh-course .cm-head {
@@ -422,7 +430,7 @@
   padding: 10px;
   margin-top: 6px;
   height: 44px;
-  caret-color: var(--accent);
+  caret-color: var(--cm-accent);
   text-overflow: ellipsis;
 }
 .lh-course .cm-fields option {
@@ -583,7 +591,10 @@
   height: 6px;
 }
 .lh-course .cm-cell[aria-pressed="true"] .cm-dot {
-  background: oklch(83% 0.13 var(--hue, 260));
+  background: light-dark(
+    oklch(87% 0.12 var(--hue, 260)),
+    oklch(38% 0.14 var(--hue, 260))
+  );
 }
 .lh-course .cm-legend {
   display: flex;
@@ -608,12 +619,12 @@
   max-width: 100%;
 }
 .lh-course .cm-sub {
-  font-size: 14px;
+  font-size: 15px;
   margin-bottom: 12px;
 }
 .lh-course .cm-alert,
 .lh-course .cm-cell.cm-busy:not([aria-pressed="true"]) span {
-  color: light-dark(#944407, #ffc187);
+  color: var(--alert);
 }
 .lh-course .cm-event {
   width: 100%;
@@ -632,7 +643,7 @@
 }
 .lh-course .cm-event-name span {
   font-weight: 600;
-  color: var(--accent);
+  color: var(--cm-accent);
 }
 .lh-course .cm-event-name + div {
   font-size: 15px;
@@ -645,7 +656,7 @@
   grid-template-columns: 52px minmax(0, 1fr) auto;
 }
 .lh-course .cm-upcoming strong:first-child {
-  color: var(--accent);
+  color: var(--cm-accent);
 }
 .lh-course .cm-history {
   grid-column: 1/-1;
@@ -691,7 +702,7 @@
 }
 .lh-course .cm-course-choice:hover {
   background: none;
-  color: var(--accent);
+  color: var(--cm-accent);
 }
 .lh-course .cm-course-choice:after {
   content: "";
@@ -712,7 +723,7 @@
   border: 1px solid var(--line);
   border-radius: 14px;
   color: inherit;
-  background: var(--background, light-dark(#fff, #27283b));
+  background: var(--popover, var(--paper));
   box-shadow: 0 12px 32px #080f252b;
 }
 .lh-course .cm-choices button {
@@ -720,7 +731,7 @@
   overflow-wrap: anywhere;
 }
 .lh-course .cm-choices button[aria-pressed="true"] {
-  color: var(--accent);
+  color: var(--cm-accent);
   background: var(--tint);
   font-weight: 600;
 }
@@ -735,11 +746,11 @@
 }
 .lh-course .cm-head-actions button {
   background: var(--tint);
-  color: var(--accent);
+  color: var(--cm-accent);
   border: 1px solid transparent;
 }
 .lh-course .cm-head-actions :is(button, summary):hover {
-  border-color: var(--accent);
+  border-color: var(--cm-accent);
 }
 .lh-course .cm-calendar {
   display: grid;
@@ -776,7 +787,7 @@
 }
 .lh-course .cm-month button:hover {
   background: var(--tint);
-  color: var(--accent);
+  color: var(--cm-accent);
 }
 .lh-course .cm-month-grid {
   display: grid;
@@ -804,40 +815,44 @@
   font-weight: 600;
 }
 .lh-course .cm-cell span {
-  font-size: 12px;
+  font-size: 14px;
   min-height: 1.28em;
-  color: var(--accent);
+  color: var(--cm-accent);
   font-weight: 600;
 }
 .lh-course .cm-outside {
   background: none;
-  color: color-mix(in srgb, currentColor 65%, transparent);
+  color: color-mix(in srgb, currentColor 80%, transparent);
 }
 .lh-course .cm-planned:not(.cm-outside) {
   background: var(--tint);
 }
 .lh-course .cm-cell.cm-exam {
-  background: light-dark(#fff1d2, #503923);
+  background: color-mix(
+    in srgb,
+    var(--lh-warning, var(--brand)) 14%,
+    var(--paper)
+  );
 }
 .lh-course .cm-exam span {
-  color: light-dark(#894400, #ffce85);
+  color: var(--alert);
 }
 .lh-course .cm-cell[aria-current="date"] {
-  box-shadow: inset 0 0 0 2px var(--accent);
+  box-shadow: inset 0 0 0 2px var(--cm-accent);
 }
 .lh-course .cm-cell:hover {
-  outline: 1px solid var(--accent);
+  outline: 1px solid var(--cm-accent);
 }
 .lh-course .cm-cell[aria-pressed="true"] {
-  background: #205dda;
-  color: white;
-  box-shadow: 0 4px 10px #164cbb33;
+  background: var(--active);
+  color: var(--paper);
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--active) 16%, transparent);
 }
 .lh-course .cm-cell[aria-pressed="true"] span {
   color: inherit;
 }
 .lh-course .cm-totals {
-  font-size: 13px;
+  font-size: 15px;
   margin-top: 16px;
   gap: 5px;
 }
@@ -845,7 +860,9 @@
   min-width: 0;
 }
 .lh-course .cm-selected > .cm-date {
-  margin: 5px 0 16px;
+  font-size: 20px;
+  line-height: 1.3;
+  margin: 4px 0 10px;
 }
 .lh-course .cm-selected .cm-day {
   padding: 20px;
@@ -873,7 +890,7 @@
   border-radius: 0;
 }
 .lh-course .cm-mini strong {
-  color: var(--accent);
+  color: var(--cm-accent);
   text-transform: capitalize;
   font-weight: 550;
 }
@@ -885,13 +902,12 @@
 .lh-course .cm-feature {
   background: linear-gradient(
     112deg,
-    light-dark(#144ec7, #193f90),
-    light-dark(#136bd5, #205cc0)
+    var(--tint),
+    color-mix(in srgb, var(--brand) 5%, transparent)
   );
-  color: white;
-  border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--brand) 28%, transparent);
+  border-radius: 18px;
   padding: clamp(20px, 3.2cqw, 34px);
-  box-shadow: 0 8px 20px #1038881f;
 }
 .lh-course .cm-feature h2 {
   font:
@@ -900,24 +916,44 @@
   letter-spacing: -0.02em;
 }
 .lh-course .cm-feature p {
-  color: #f0f6ff;
+  font-weight: 550;
 }
-.lh-course .cm-feature .cm-primary {
-  background: white;
-  color: #1547aa;
+.lh-course .cm-breakdown {
+  font-size: 15px;
+  margin: 20px 0 0;
 }
-.lh-course .cm-feature .cm-outline {
-  border-color: #ffffff88;
+.lh-course .cm-totals strong {
+  margin-left: 5px;
+  font-size: 16px;
 }
-.lh-course .cm-feature .cm-link {
-  color: white;
+.lh-course .cm-sub span {
+  font-weight: 600;
 }
-.lh-course .cm-feature button:hover {
-  background: #e2edff;
-  color: #113e95;
+.lh-course .cm-alert {
+  font-weight: 700;
 }
-.lh-course .cm-feature :focus-visible {
-  outline-color: white;
+.lh-course .cm-cell.cm-busy span {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.lh-course .cm-event:hover .cm-event-name strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lh-course .cm-event-name strong {
+  font-size: 16px;
+}
+.lh-course .cm-event-name span {
+  font-size: 15px;
+}
+.lh-course .cm-day .cm-outline {
+  border-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+@media (forced-colors: active) {
+  .lh-course .cm-cell[aria-pressed="true"],
+  .lh-course .cm-tabs button[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
 }
 @container lhcm (max-width:855px) {
   .lh-course .cm-calendar {
@@ -933,7 +969,7 @@
     border-radius: 7px;
   }
   .lh-course .cm-cell span {
-    font-size: 10px;
+    font-size: 11px;
     overflow-wrap: anywhere;
   }
   .lh-course .cm-cell strong {
