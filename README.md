@@ -6,7 +6,7 @@ Due plugin indipendenti e quattro personalizzazioni del tutor per **LearnHarness
 
 - **Course Manager** organizza corsi, materiali, moduli, lezioni e piani di studio in chat. Include calendario, carico complessivo, registro e suggerimenti di recupero.
 - **SVG Tutor** mostra i diagrammi nella chat. Clicca per ingrandire, usa Ctrl+C per copiare un PNG oppure scarica il file SVG. Regola l'anteprima in Settings → SVG Tutor.
-- **Teacher** spiega in inglese per impostazione predefinita, parte dall'intuizione e usa verifiche mirate. Dopo la correzione ti lascia il tempo di scrivere gli appunti. Puoi chiedere un'altra lingua o un ritmo diverso.
+- **Teacher** spiega in inglese per impostazione predefinita, parte dall'intuizione e propone un quiz nativo alla prima occasione utile per applicare un concetto importante. Evita verifiche ripetitive se hai già dimostrato di saperlo usare. Dopo la correzione ti lascia il tempo di scrivere gli appunti. Puoi chiedere un'altra lingua o un ritmo diverso.
 
 ## Installazione
 
@@ -32,7 +32,7 @@ Sostituisci il percorso con quello reale. Puoi anche iniziare senza materiali, i
 
 ## Cosa viene registrato
 
-**Oggi** mostra l'attività prevista. **Moduli** collega le chat e gli esercizi. **Calendario** mostra la settimana. **Tutti i corsi** somma le durate giornaliere e segnala i carichi superiori a cinque ore. È prevista una voce aggregata per corso e giorno, senza controllo delle sovrapposizioni orarie. Le date usano Europe/Rome.
+**Oggi** mostra l'attività prevista. **Moduli** collega le chat e gli esercizi. **Calendario** mostra il mese da lunedì a domenica e le ore previste per settimana e mese. Seleziona un giorno con il mouse o con le frecce della tastiera per vedere attività e registrazioni. Il pulsante **Oggi** accanto al mese riporta alla data corrente. **Tutti i corsi** riunisce i piani in un calendario mensile. I punti colorati distinguono i corsi. Seleziona un giorno per vedere le attività e clicca su un’attività per aprire il calendario del corso. La vista segnala le giornate con più di cinque ore o più esami. È prevista una voce aggregata per corso e giorno, senza controllo delle sovrapposizioni orarie. Le date usano Europe/Rome.
 
 In **Registro** puoi dichiarare tempo, esito e aiuti. Se indichi un'attività parziale o rinviata il plugin propone un recupero entro il budget del corso. La scadenza di una giornata non certifica l'apprendimento. I punti di ripresa automatici dipendono dalle chiamate del modello.
 

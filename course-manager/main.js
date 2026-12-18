@@ -93,18 +93,51 @@ export function activate(ctx) {
             await load();
           }
           if (data.catalog.length > 1) {
-            const chooser = node(heading, "select", "", "cm-course-choice");
-            chooser.setAttribute("aria-label", "Corso");
-            for (const c of data.catalog)
-              node(chooser, "option", c.name).value = c.id;
-            chooser.value = courseId;
-            chooser.onchange = () => {
+            const chooser = button(
+              heading,
+              course.name,
+              () => {},
+              "cm-course-choice",
+            );
+            chooser.setAttribute("aria-label", "Cambia corso · " + course.name);
+            const menu = node(heading, "div", "", "cm-choices");
+            menu.popover = "auto";
+            chooser.onclick = null;
+            chooser.popoverTargetElement = menu;
+            menu.onbeforetoggle = (e) => {
+              if (e.newState !== "open") return;
               if (editing) {
-                chooser.value = courseId;
+                e.preventDefault();
+                go(view);
                 return;
               }
-              switchTo(chooser.value);
+              const rect = chooser.getBoundingClientRect();
+              menu.style.left =
+                Math.max(8, Math.min(rect.left, window.innerWidth - 328)) +
+                "px";
+              menu.style.top = rect.bottom + 6 + "px";
+              menu.style.maxHeight =
+                Math.max(120, window.innerHeight - rect.bottom - 20) + "px";
             };
+            menu.ontoggle = () => {
+              const open = menu.matches(":popover-open");
+              chooser.setAttribute("aria-expanded", String(open));
+              if (open)
+                menu
+                  .querySelector("[aria-pressed=true]")
+                  ?.focus({ preventScroll: true });
+            };
+            menu.onkeydown = (e) => {
+              if (e.key === "Escape") chooser.focus();
+            };
+            for (const c of data.catalog) {
+              const option = button(menu, c.name, () => {
+                menu.hidePopover();
+                chooser.focus();
+                if (c.id !== courseId || view === "all") return switchTo(c.id);
+              });
+              option.setAttribute("aria-pressed", String(c.id === courseId));
+            }
           } else node(heading, "h1", course.name);
           const actions = row(header, "cm-head-actions");
           const manage = node(page, "section", "", "cm-manage");
@@ -261,7 +294,17 @@ export function activate(ctx) {
                 "Calendario non disponibile · " + a.error,
                 "cm-warning",
               );
-            if (k === "all") return combined();
+            info.hidden = k === "all";
+            const name = heading.querySelector(".cm-course-choice,h1");
+            if (name) {
+              name.textContent = k === "all" ? "Tutti i corsi" : course.name;
+              if (name.tagName === "BUTTON")
+                name.setAttribute(
+                  "aria-label",
+                  "Cambia corso · " + name.textContent,
+                );
+            }
+            if (k === "all") return calendarView();
             if (k === "modules") return moduleView(content);
             if (a.error) return;
             if (k === "calendar") return calendarView();
@@ -281,7 +324,10 @@ export function activate(ctx) {
             );
           }
           function dayView(parent, d) {
-            const group = row(parent, "cm-day");
+            const group = row(
+              parent,
+              parent === content && d.minutes ? "cm-day cm-feature" : "cm-day",
+            );
             const body = node(group, "div");
             node(body, "h2", d.task);
             const line = [
@@ -375,64 +421,6 @@ export function activate(ctx) {
                   "cm-outline",
                 );
             }
-          }
-          function combined() {
-            const head = row(content, "cm-head");
-            node(head, "h2", "Carico di studio");
-            node(
-              head,
-              "small",
-              "Piani salvati · revisione " + data.meta.revision,
-            );
-            const upcoming = data.portfolio.calendar.filter(
-              (x) => x.date >= a.today,
-            );
-            if (!upcoming.length)
-              node(
-                content,
-                "p",
-                "Nessuna attività futura. Prepara un piano in chat.",
-              );
-            for (const r of upcoming) {
-              const block = node(content, "section", "", "cm-combined");
-              const title = row(block);
-              node(title, "strong", fmt(r.date), "cm-date");
-              node(
-                title,
-                "strong",
-                duration(r.minutes),
-                r.minutes > 300 ? "cm-warning" : "",
-              );
-              if (r.minutes > 300)
-                node(
-                  block,
-                  "small",
-                  "Oltre 5 ore di studio previste. Verifica gli impegni in chat.",
-                );
-              for (const item of r.items) {
-                const line = item.id
-                  ? button(
-                      block,
-                      "",
-                      () => switchTo(item.id, r.date),
-                      "cm-line",
-                    )
-                  : node(block, "div", "", "cm-line");
-                node(line, "span", item.name);
-                node(line, "span", item.task);
-                node(
-                  line,
-                  "strong",
-                  item.kind === "exam" ? "Esame" : duration(item.minutes),
-                );
-              }
-            }
-            const past = node(content, "details");
-            node(past, "summary", "Revisioni dei piani");
-            for (const h of data.meta.history.slice().reverse())
-              node(past, "p", "N. " + h.revision + " · " + h.summary);
-            if (!data.meta.history.length)
-              node(past, "p", "Non ci sono ancora revisioni.");
           }
           function home() {
             const head = row(content, "cm-head");
@@ -529,88 +517,282 @@ export function activate(ctx) {
             node(b, "strong", d.minutes ? duration(d.minutes) : "");
           }
           function calendarView() {
-            const i = a.days.findIndex((d) => d.date === (date || a.today));
-            const index =
-              i < 0 ? (a.today < a.days[0].date ? 0 : a.days.length - 1) : i;
-            const d = a.days[index];
-            date = d.date;
-            const start = index - (index % 7),
-              week = a.days.slice(start, start + 7);
-            const head = row(content, "cm-head");
+            date ||= a.today;
+            const [year, month, dayNum] = date.split("-").map(Number);
+            const iso = (offset, n) =>
+              new Date(Date.UTC(year, month - 1 + offset, n))
+                .toISOString()
+                .slice(0, 10);
+            const mondayIndex = (key) =>
+              (new Date(key + "T12:00Z").getUTCDay() + 6) % 7;
+            const start = mondayIndex(iso(0, 1));
+            const count = Number(iso(1, 0).slice(-2));
+            const all = view === "all";
+            const days = all
+              ? data.portfolio.calendar.map((x) => ({
+                  ...x,
+                  task: x.items.map((i) => i.name + " · " + i.task).join(" / "),
+                  kind: x.items.some((i) => i.kind === "exam")
+                    ? "exam"
+                    : "study",
+                }))
+              : a.days;
+            const byDate = new Map(days.map((x) => [x.date, x]));
+            function mark(parent, id) {
+              const dot = node(parent, "i", "", "cm-dot");
+              dot.setAttribute("aria-hidden", "true");
+              const idx = data.catalog.findIndex((c) => c.id === id);
+              if (idx >= 0)
+                dot.style.setProperty("--hue", String((257 + idx * 137) % 360));
+            }
+            function portfolioView(left, detail, d) {
+              const month = days
+                .filter((x) => x.date.startsWith(date.slice(0, 7)))
+                .flatMap((x) => x.items);
+              const list = node(left, "div", "", "cm-legend");
+              for (const c of data.catalog) {
+                const entry = button(
+                  list,
+                  "",
+                  () => switchTo(c.id, date),
+                  "cm-key",
+                );
+                mark(entry, c.id);
+                node(entry, "span", c.name);
+                node(entry, "strong", sum(month.filter((i) => i.id === c.id)));
+                entry.title = "Apri il calendario di " + c.name;
+              }
+              const reserve = month.filter((i) => !i.id);
+              if (reserve.length) {
+                const key = node(list, "div", "", "cm-key");
+                mark(key);
+                node(key, "span", "Quote riservate");
+                node(key, "strong", sum(reserve));
+              }
+              if (!d)
+                node(
+                  detail,
+                  "p",
+                  "Nessuna attività pianificata per questa data.",
+                );
+              else {
+                const exams = d.items.filter((i) => i.kind === "exam").length;
+                const sub = row(detail, "cm-sub");
+                node(sub, "span", duration(d.minutes) + " in programma");
+                if (d.minutes > 300 || exams > 1)
+                  node(
+                    sub,
+                    "strong",
+                    [
+                      d.minutes > 300 ? "Oltre 5 ore" : "",
+                      exams > 1 ? "Più esami" : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" · "),
+                    "cm-alert",
+                  );
+                for (const i of d.items) {
+                  const item = i.id
+                    ? button(detail, "", () => switchTo(i.id, date), "cm-event")
+                    : node(detail, "div", "", "cm-event");
+                  const title = node(item, "div", "", "cm-event-name");
+                  mark(title, i.id);
+                  node(title, "strong", i.name);
+                  node(
+                    title,
+                    "span",
+                    i.kind === "exam" ? "Esame" : duration(i.minutes),
+                  );
+                  node(item, "div", i.task);
+                  if (i.id) item.title = "Apri il calendario di " + i.name;
+                }
+              }
+              const next = days.filter((x) => x.date > date).slice(0, 3);
+              if (next.length) {
+                node(detail, "h3", "Prossimi impegni");
+                for (const x of next) {
+                  const b = button(
+                    detail,
+                    "",
+                    () => choose(x.date),
+                    "cm-upcoming",
+                  );
+                  node(
+                    b,
+                    "strong",
+                    fmt(x.date, { day: "numeric", month: "short" }),
+                  );
+                  node(b, "span", x.items.map((i) => i.name).join(", "));
+                  node(
+                    b,
+                    "strong",
+                    x.kind === "exam" && !x.minutes
+                      ? "Esame"
+                      : duration(x.minutes),
+                    x.minutes > 300 ? "cm-alert" : "",
+                  );
+                  b.title = x.task;
+                }
+              }
+              const past = node(shell, "details", "", "cm-history");
+              node(past, "summary", "Revisioni dei piani");
+              for (const h of data.meta.history.slice().reverse())
+                node(past, "p", "N. " + h.revision + " · " + h.summary);
+              if (!data.meta.history.length)
+                node(past, "p", "Non ci sono ancora revisioni.");
+            }
+            const shell = node(content, "div", "", "cm-calendar");
+            const left = node(shell, "section");
+            const top = row(left, "cm-month");
             node(
-              head,
+              top,
               "h2",
-              fmt(week[0].date, { day: "numeric", month: "long" }) +
-                " – " +
-                fmt(week.at(-1).date, { day: "numeric", month: "long" }),
+              fmt(date, { month: "long", year: "numeric" }),
+              "cm-date",
             );
-            const buttons = row(head);
-            const shift = (i) => {
-              date = a.days[i].date;
-              go("calendar");
-            };
-            button(
-              buttons,
-              "Precedente",
-              () => shift(start - 7),
-              "cm-outline",
-            ).disabled = !start;
-            button(
-              buttons,
-              "Oggi",
-              () => {
-                date = "";
-                go("calendar");
-              },
-              "cm-link",
-            ).disabled = !day;
-            button(
-              buttons,
-              "Successiva",
-              () => shift(start + 7),
-              "cm-outline",
-            ).disabled = start + 7 >= a.days.length;
-            const strip = node(content, "div", "", "cm-week");
-            for (const x of week) {
-              const b = button(strip, "", () => {
-                date = x.date;
-                go("calendar");
-              });
-              b.setAttribute("aria-pressed", String(x === d));
-              b.title = x.task;
-              if (x.date === a.today) b.setAttribute("aria-current", "date");
-              node(b, "small", fmt(x.date, { weekday: "short" }));
-              node(b, "strong", String(Number(x.date.slice(-2))));
-              node(
-                b,
-                "span",
-                x.kind === "free"
-                  ? "Libero"
-                  : x.kind === "exam"
-                    ? "Esame"
-                    : x.minutes
-                      ? duration(x.minutes)
-                      : "Pausa",
+            const nav = row(top);
+            function choose(key, focus = ".cm-cell[aria-pressed=true]") {
+              if (editing) return;
+              date = key;
+              shell.remove();
+              calendarView();
+              content.querySelector(focus)?.focus({ preventScroll: true });
+            }
+            function shift(delta) {
+              return iso(
+                delta,
+                Math.min(dayNum, Number(iso(delta + 1, 0).slice(-2))),
               );
             }
-            node(content, "h3", fmt(d.date), "cm-date");
-            dayView(content, d);
+            function arrow(label, delta, cls) {
+              const b = button(
+                nav,
+                delta < 0 ? "‹" : "›",
+                () => choose(shift(delta), "." + cls),
+                cls,
+              );
+              b.title = label;
+              b.setAttribute("aria-label", label);
+            }
+            arrow("Mese precedente", -1, "cm-prev");
+            button(nav, "Oggi", () => choose(a.today), "cm-now");
+            arrow("Mese successivo", 1, "cm-next");
+            const grid = node(left, "div", "", "cm-month-grid");
+            for (const name of [
+              "Lun",
+              "Mar",
+              "Mer",
+              "Gio",
+              "Ven",
+              "Sab",
+              "Dom",
+            ])
+              node(grid, "small", name);
+            for (
+              let i = 1 - start;
+              i <= Math.ceil((start + count) / 7) * 7 - start;
+              i++
+            ) {
+              const key = iso(0, i),
+                x = byDate.get(key);
+              const label =
+                x?.kind === "exam"
+                  ? "Esame"
+                  : x?.minutes
+                    ? duration(x.minutes)
+                    : x?.kind === "review"
+                      ? "Ripasso"
+                      : "";
+              const b = button(grid, "", () => choose(key), "cm-cell");
+              b.dataset.date = key;
+              b.classList.toggle("cm-outside", i < 1 || i > count);
+              b.classList.toggle("cm-planned", Boolean(label));
+              b.classList.toggle("cm-exam", x?.kind === "exam");
+              b.setAttribute("aria-pressed", String(key === date));
+              b.tabIndex = key === date ? 0 : -1;
+              if (key === a.today) b.setAttribute("aria-current", "date");
+              b.title = [fmt(key), x?.task, label].filter(Boolean).join(" · ");
+              b.setAttribute("aria-label", b.title);
+              node(b, "strong", String(Number(key.slice(-2))));
+              const short = label
+                .replace(" h ", "h")
+                .replace(" h", "h")
+                .replace(" min", "′");
+              node(b, "span", short);
+              if (all) {
+                b.classList.toggle("cm-busy", x?.minutes > 300);
+                const dots = node(b, "div", "", "cm-dots");
+                for (const item of x?.items.slice(0, 4) || [])
+                  mark(dots, item.id);
+              }
+              b.onkeydown = (e) => {
+                const delta = {
+                  ArrowLeft: -1,
+                  ArrowRight: 1,
+                  ArrowUp: -7,
+                  ArrowDown: 7,
+                }[e.key];
+                if (delta) {
+                  e.preventDefault();
+                  choose(iso(0, i + delta));
+                }
+              };
+            }
+            const monday = dayNum - mondayIndex(date);
+            const week = Array.from({ length: 7 }, (_, i) =>
+              byDate.get(iso(0, monday + i)),
+            ).filter(Boolean);
+            const sum = (list) =>
+              duration(list.reduce((s, x) => s + (x.minutes || 0), 0));
+            const foot = row(left, "cm-totals");
+            node(foot, "span", "Settimana · " + sum(week));
+            node(
+              foot,
+              "span",
+              "Mese · " +
+                sum(days.filter((x) => x.date.startsWith(date.slice(0, 7)))),
+            );
+            const detail = node(shell, "section", "", "cm-selected");
+            detail.setAttribute("aria-live", "polite");
+            node(detail, "h3", fmt(date), "cm-date");
+            const d = byDate.get(date);
+            if (all) return portfolioView(left, detail, d);
+            if (d) dayView(detail, d);
+            else
+              node(
+                detail,
+                "p",
+                "Nessuna attività pianificata per questa data.",
+              );
             recovery(
-              content,
+              detail,
               a.proposals.filter((p) => p.date === date),
             );
             entries(
-              content,
+              detail,
               a.logs.filter((l) => l.date === date),
             );
-            node(
-              content,
-              "h3",
-              "Settimana · " +
-                duration(week.reduce((s, x) => s + x.minutes, 0)) +
-                " di studio previste",
+            const others = week.filter(
+              (x) => x.date !== date && x.kind !== "free",
             );
-            for (const x of week) dayLine(content, x);
+            if (others.length) {
+              node(detail, "h3", "In settimana");
+              for (const x of others) {
+                const item = button(
+                  detail,
+                  "",
+                  () => choose(x.date),
+                  "cm-mini",
+                );
+                node(
+                  item,
+                  "strong",
+                  fmt(x.date, { weekday: "short", day: "numeric" }),
+                );
+                item.title = x.task;
+                node(item, "span", x.task);
+              }
+            }
           }
           function entries(parent, logs) {
             for (const l of [...logs].reverse()) {
