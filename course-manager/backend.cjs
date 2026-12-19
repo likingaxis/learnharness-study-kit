@@ -55,6 +55,21 @@ function tool(name, label, description, parameters, run) {
           details: {},
         };
       } catch (e) {
+        if (
+          e.code === "COURSE_FOLDER_REQUIRED" &&
+          ["study_materials", "study_propose"].includes(name)
+        ) {
+          const result = {
+            ok: false,
+            saved: false,
+            needsInput: "folder",
+            message: e.message,
+          };
+          return {
+            content: [{ type: "text", text: JSON.stringify(result) }],
+            details: result,
+          };
+        }
         return {
           content: [{ type: "text", text: "Course Manager · " + e.message }],
           details: {},

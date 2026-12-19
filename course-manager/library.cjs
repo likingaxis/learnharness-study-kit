@@ -33,7 +33,14 @@ function safe(file) {
 }
 function authorized(folder, userText, approved = []) {
   if (!folder) return "";
-  const alias = String(folder).toLowerCase();
+  if (typeof folder !== "string") throw Error("Percorso non valido");
+  folder = folder
+    .trim()
+    .replace(
+      /^(?:"([^"]+)"|“([^”]+)”|«([^»]+)»|[\x60]([^\x60]+)[\x60]|'([^']+)')$/,
+      (_, a, b, c, d, e) => a || b || c || d || e,
+    );
+  const alias = folder.toLowerCase();
   const candidate = Object.hasOwn(known, alias)
     ? path.join(base, known[alias])
     : folder;
@@ -46,15 +53,22 @@ function authorized(folder, userText, approved = []) {
     throw Error("Usa una cartella del corso nel profilo utente");
   const target = path.resolve(candidate);
   const normalized = userText.replaceAll("/", "\\").toLowerCase();
-  const at = normalized.indexOf(target.toLowerCase());
-  const next = at < 0 ? "" : normalized[at + target.length];
-  const explicit =
-    at >= 0 &&
-    (!next ||
-      /[\s"'.,;)\x60]/.test(next) ||
-      (next === "\\" &&
-        (!normalized[at + target.length + 1] ||
-          /[\s"\x60]/.test(normalized[at + target.length + 1]))));
+  // A file mentioned earlier must neither authorize its parent nor mask a later folder.
+  const needle = target.toLowerCase();
+  let explicit = false;
+  for (
+    let at = normalized.indexOf(needle);
+    at !== -1;
+    at = normalized.indexOf(needle, at + needle.length)
+  ) {
+    const tail = normalized.slice(at + needle.length);
+    if (
+      /^\\?(?:$|[\r\n"”»'\x60)]|[.,;:!?](?=\s|$)|[ \t]+(?=[\r\n]|$))/.test(tail)
+    ) {
+      explicit = true;
+      break;
+    }
+  }
   const key = Object.keys(known).find(
     (k) => path.resolve(base, known[k]) === target,
   );
@@ -66,7 +80,16 @@ function authorized(folder, userText, approved = []) {
       crypto: /\b(?:crypto(?:graphy)?|crittografia)\b/i,
     }[key].test(userText);
   if (!approved.includes(target) && !explicit && !named)
-    throw Error("Chiedi il percorso esatto della cartella del corso in chat");
+    throw Object.assign(
+      Error(
+        "Indica la cartella completa tra virgolette o su una riga separata. Il solo percorso di un file non autorizza la cartella.",
+      ),
+      {
+        code: Object.hasOwn(known, alias)
+          ? "UNKNOWN_COURSE_ALIAS"
+          : "COURSE_FOLDER_REQUIRED",
+      },
+    );
   if (
     !fs.statSync(target).isDirectory() ||
     fs.realpathSync(target).toLowerCase() !== target.toLowerCase()
